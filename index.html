@@ -1,0 +1,1535 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Project 007: Master Tracker</title>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+  background:#0b0b10;color:#e0e0e0;
+  padding:15px;padding-bottom:120px;
+  min-height:100vh;
+}
+.container{max-width:600px;margin:auto;background:#16161e;padding:20px;border-radius:12px;box-shadow:0 6px 32px rgba(0,0,0,.85)}
+
+/* ── TYPOGRAPHY ── */
+h1{text-align:center;color:#fff;letter-spacing:3px;text-transform:uppercase;margin-bottom:4px;font-size:24px}
+h2{color:#4da6ff;border-bottom:2px solid #252530;padding-bottom:6px;margin-top:32px;font-size:18px;letter-spacing:1px}
+h3{color:#fff;margin-bottom:8px;font-size:15px}
+.sub{text-align:center;color:#666;font-size:13px;margin-bottom:18px}
+
+/* ── DAY BANNER ── */
+#dayBanner{border-radius:8px;padding:11px 16px;margin-bottom:20px;font-weight:900;font-size:13px;
+text-align:center;letter-spacing:1.5px;text-transform:uppercase;display:none}
+.db-upper  {background:#0d1a2a;border:2px solid #4da6ff;color:#4da6ff;display:block!important}
+.db-legs   {background:#1f0e00;border:2px solid #ff8c00;color:#ff8c00;display:block!important}
+.db-recover{background:#071a0f;border:2px solid #00e676;color:#00e676;display:block!important}
+.db-rest   {background:#161620;border:2px solid #444;  color:#888;  display:block!important}
+
+/* ── DAY PICKER ── */
+#dayPicker{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:16px;align-items:center}
+.dp-label{font-size:10px;color:#555;text-transform:uppercase;letter-spacing:1px;width:100%;margin-bottom:2px}
+.dp-btn{flex:1;min-width:0;padding:7px 2px;border-radius:6px;border:1.5px solid #2a2a36;
+background:#111118;color:#666;font-size:11px;font-weight:700;cursor:pointer;
+text-align:center;transition:all .15s;letter-spacing:.3px;white-space:nowrap}
+.dp-btn:hover{border-color:#555;color:#aaa}
+.dp-btn.sel-upper  {background:#0d1a2a;border-color:#4da6ff;color:#4da6ff}
+.dp-btn.sel-legs   {background:#1f0e00;border-color:#ff8c00;color:#ff8c00}
+.dp-btn.sel-recover{background:#071a0f;border-color:#00e676;color:#00e676}
+.dp-btn.sel-rest   {background:#161620;border-color:#555;   color:#888}
+.dp-auto{padding:7px 11px;border-radius:6px;border:1.5px solid #2a2a36;
+background:#111118;color:#555;font-size:11px;font-weight:900;cursor:pointer;
+transition:all .15s;letter-spacing:.5px;text-transform:uppercase;white-space:nowrap}
+.dp-auto.active{background:#1a1000;border-color:#ffb300;color:#ffb300}
+.dp-auto:hover{border-color:#888;color:#aaa}
+
+/* ── BOXES ── */
+.mindset-box{background:#1c1c26;padding:14px;border-radius:6px;font-size:13px;line-height:1.65;
+margin-bottom:12px;border-left:5px solid #ffb300}
+.mindset-box h4{color:#ffb300;font-size:13px;text-transform:uppercase;margin-bottom:5px;letter-spacing:.5px}
+.instruction-box{background:#fff;color:#111;padding:14px;border-radius:6px;font-size:13px;
+line-height:1.55;margin-bottom:18px;border-left:6px solid #4da6ff;box-shadow:0 2px 10px rgba(0,0,0,.5)}
+.instruction-box ol{margin:7px 0 0;padding-left:18px}
+.instruction-box li{margin-bottom:4px}
+.r{color:#d32f2f;font-weight:900}
+.act-box{background:#071a0f;padding:14px;border-radius:6px;font-size:13px;line-height:1.65;
+margin-bottom:18px;border-left:5px solid #00e676}
+.act-box h4{color:#00e676;font-size:13px;text-transform:uppercase;margin-bottom:6px;letter-spacing:.5px}
+.act-box ol{padding-left:18px}
+.act-box li{margin-bottom:4px}
+
+/* ── MEMORY BOX ── */
+.memory-box{background:#111118;border:1px solid #252530;border-radius:8px;padding:14px;margin-bottom:4px}
+.memory-box textarea{width:100%;background:#0b0b10;border:1px solid #333;color:#ddd;border-radius:4px;
+padding:10px;font-size:13px;line-height:1.55;resize:vertical;min-height:78px;font-family:inherit}
+.memory-box textarea:focus{outline:none;border-color:#4da6ff}
+.mem-btn{margin-top:7px;padding:5px 14px;background:#4da6ff;color:#000;border:none;border-radius:4px;
+font-weight:900;font-size:11px;cursor:pointer;text-transform:uppercase;letter-spacing:.5px}
+#notesSaved{font-size:11px;color:#00e676;margin-top:5px;display:none}
+
+/* ── EXERCISE CARD ── */
+.exercise-card{background:#1c1c26;border-radius:8px;padding:14px;margin-bottom:13px;
+display:flex;align-items:flex-start;gap:14px}
+
+/* ── FIGURE BOX (SVG container) ── */
+.fig-box{min-width:54px;width:54px;height:70px;background:#0b0b10;border-radius:8px;
+display:flex;justify-content:center;align-items:center;border:2px solid #4da6ff;
+overflow:hidden;flex-shrink:0;margin-top:3px}
+.fig-box.grn{border-color:#00e676}
+.fig-box.org{border-color:#ff8c00}
+
+/* SVG base */
+.fig{width:46px;height:62px;overflow:visible}
+.fig .sk{stroke:#4da6ff;stroke-linecap:round;stroke-linejoin:round;fill:none;stroke-width:2.3}
+.fig .skG{stroke:#00e676;stroke-linecap:round;stroke-linejoin:round;fill:none;stroke-width:2.3}
+.fig .skO{stroke:#ff8c00;stroke-linecap:round;stroke-linejoin:round;fill:none;stroke-width:2.3}
+.fig .hd {fill:none;stroke-width:2.3}
+
+/* SVG animations – transform-box: fill-box makes transform-origin work relative to element */
+@keyframes kBounce {0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
+@keyframes kPullup {0%,100%{transform:translateY(5px)}50%{transform:translateY(-7px)}}
+@keyframes kPushup {0%,100%{transform:translateY(0)}50%{transform:translateY(7px)}}
+@keyframes kTwist  {0%,100%{transform:rotate(-20deg)}50%{transform:rotate(20deg)}}
+@keyframes kDips   {0%,100%{transform:translateY(-4px)}50%{transform:translateY(6px)}}
+@keyframes kHang   {0%,100%{transform:rotate(0deg)}50%{transform:rotate(-55deg)}}
+@keyframes kDL     {0%,100%{transform:rotate(0deg)}50%{transform:rotate(28deg)}}
+@keyframes kWalkL  {0%,100%{transform:rotate(-18deg)}50%{transform:rotate(18deg)}}
+@keyframes kWalkR  {0%,100%{transform:rotate(18deg)}50%{transform:rotate(-18deg)}}
+@keyframes kFly    {0%,100%{transform:rotate(-28deg)}50%{transform:rotate(10deg)}}
+
+.aBounce{animation:kBounce 1s ease-in-out infinite;transform-box:fill-box;transform-origin:center bottom}
+.aPullup{animation:kPullup 1.6s ease-in-out infinite;transform-box:fill-box;transform-origin:center top}
+.aPushup{animation:kPushup 1.4s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+.aTwist {animation:kTwist  1.1s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+.aDips  {animation:kDips   1.5s ease-in-out infinite;transform-box:fill-box;transform-origin:center top}
+.aHang  {animation:kHang   1.4s ease-in-out infinite;transform-box:fill-box;transform-origin:center top}
+.aDL    {animation:kDL     2s   ease-in-out infinite;transform-box:fill-box;transform-origin:center bottom}
+.aWalkL {animation:kWalkL  0.75s ease-in-out infinite;transform-box:fill-box;transform-origin:top center}
+.aWalkR {animation:kWalkR  0.75s ease-in-out infinite;transform-box:fill-box;transform-origin:top center}
+.aFlyL  {animation:kFly    1.2s ease-in-out infinite;transform-box:fill-box;transform-origin:right center}
+.aFlyR  {animation:kFly    1.2s ease-in-out infinite reverse;transform-box:fill-box;transform-origin:left center}
+
+/* ── DETAILS ── */
+.details{flex-grow:1;min-width:0}
+.details label{font-weight:700;display:block;margin-bottom:5px;color:#4da6ff;font-size:12px}
+.details label.g{color:#00e676}
+.details label.o{color:#ff8c00}
+.inputs{display:flex;gap:7px;margin-bottom:9px}
+.inputs input{width:100%;padding:9px 10px;background:#252530;border:1px solid #383848;
+color:#fff;border-radius:4px;font-size:13px}
+.inputs input:focus{outline:none;border-color:#4da6ff}
+
+/* ── BADGES ── */
+.rbadge{display:inline-block;background:#00e676;color:#000;font-size:9px;font-weight:900;
+padding:2px 6px;border-radius:9px;margin-left:5px;vertical-align:middle;text-transform:uppercase}
+.rbadge.o{background:#ff8c00}
+#prAlert{background:#1a1000;border:1px solid #ffd700;color:#ffd700;padding:8px 12px;
+border-radius:6px;font-size:12px;margin-top:6px;display:none;line-height:1.5}
+@keyframes prFlash{0%,100%{opacity:1}50%{opacity:.4}}
+.pr-flash{animation:prFlash .5s ease-in-out 6}
+
+/* ── STRETCH CHECKLIST ── */
+.scount{font-size:11px;color:#777;margin-bottom:7px}
+.scount span{color:#00e676;font-weight:900}
+.stretch-grid{display:grid;grid-template-columns:1fr 1fr;gap:5px;margin-bottom:10px}
+.sitem{display:flex;align-items:center;gap:6px;font-size:11px;color:#aaa;cursor:pointer;padding:3px 0}
+.sitem input[type=checkbox]{width:15px;height:15px;accent-color:#00e676;flex-shrink:0;cursor:pointer}
+.sitem.done{color:#00e676}
+
+/* ── ROUND VISUAL ── */
+.round-vis{margin-bottom:18px}
+.rrow{display:flex;align-items:center;gap:5px;margin-bottom:7px;padding:7px 10px;
+background:#111118;border-radius:6px;border-left:3px solid #ff8c00;overflow-x:auto}
+.rlabel{font-size:11px;color:#666;font-weight:900;min-width:54px;flex-shrink:0}
+.epill{background:#ff8c00;color:#000;font-size:10px;font-weight:900;padding:2px 7px;border-radius:10px;flex-shrink:0}
+.rnote{font-size:10px;color:#ffb300;flex-shrink:0;margin:0 2px}
+.arr{color:#444;font-size:13px;flex-shrink:0}
+.cpill{background:#0b1a10;color:#00e676;font-size:10px;padding:2px 7px;border-radius:10px;
+border:1px solid #00e676;flex-shrink:0;margin-left:3px;white-space:nowrap}
+
+/* ── FLOATING TIMER ── */
+#timerFloat{position:fixed;bottom:20px;right:18px;z-index:999;display:flex;flex-direction:column;
+align-items:center;gap:4px;cursor:pointer;user-select:none}
+#timerRing{width:68px;height:68px;border-radius:50%;background:#0b0b10;
+border:3px solid #00e676;display:flex;flex-direction:column;justify-content:center;
+align-items:center;box-shadow:0 0 18px rgba(0,230,118,.35);transition:box-shadow .2s,border-color .2s}
+#timerRing:hover{box-shadow:0 0 26px rgba(0,230,118,.55)}
+#timerRing.run{border-color:#ff4d4d;box-shadow:0 0 18px rgba(255,77,77,.4)}
+#timerRing.done{border-color:#ffd700;box-shadow:0 0 20px rgba(255,215,0,.55)}
+@keyframes kDone{0%,100%{transform:scale(1)}50%{transform:scale(1.1)}}
+#timerRing.done{animation:kDone .5s ease-in-out 4}
+#timerTime{font-size:16px;font-weight:900;color:#00e676;line-height:1}
+#timerTime.run{color:#ff4d4d}
+#timerTime.done{color:#ffd700}
+#timerLbl{font-size:8px;color:#555;text-transform:uppercase;letter-spacing:.5px;margin-top:1px}
+#timerRst{font-size:10px;color:#444;text-align:center;cursor:pointer}
+#timerRst:hover{color:#888}
+
+/* ── CHART ── */
+#chartWrap{background:#111118;border-radius:8px;padding:14px;margin-top:20px}
+#chartWrap h3{color:#4da6ff;font-size:14px;margin-bottom:12px;letter-spacing:.5px}
+#volChart{width:100%;height:150px;display:block}
+.clegend{display:flex;gap:14px;margin-top:8px;flex-wrap:wrap}
+.clitem{display:flex;align-items:center;gap:5px;font-size:11px;color:#888}
+.cldot{width:9px;height:9px;border-radius:50%}
+
+/* ── HISTORY ── */
+.hlog{background:#0b0b10;padding:13px;border-radius:8px;border-left:4px solid #4da6ff;
+margin-top:9px;font-size:12px;color:#bbb;line-height:1.55}
+.hdate{font-weight:900;color:#fff;margin-bottom:5px;font-size:13px;display:flex;align-items:center;flex-wrap:wrap;gap:6px}
+.stag{font-size:9px;font-weight:900;padding:2px 7px;border-radius:9px;text-transform:uppercase;letter-spacing:.5px}
+.st-up {background:#0d1a2a;color:#4da6ff;border:1px solid #4da6ff}
+.st-lg {background:#1f0e00;color:#ff8c00;border:1px solid #ff8c00}
+.st-rc {background:#071a0f;color:#00e676;border:1px solid #00e676}
+.st-fx {background:#1a0a1f;color:#bb86fc;border:1px solid #bb86fc}
+.gc{color:#00e676;font-weight:700}
+.ac{color:#ffb300;font-weight:700}
+
+/* ── BUTTONS ── */
+.btn{width:100%;padding:14px;color:#000;font-weight:900;text-transform:uppercase;border:none;
+border-radius:6px;font-size:15px;cursor:pointer;margin-top:14px;letter-spacing:1px}
+.sbtn{background:#4da6ff}.sbtn:hover{background:#3388dd}
+.cbtn{background:#ff4d4d;margin-top:36px}.cbtn:hover{background:#cc2222}
+.toast{text-align:center;color:#00e676;font-weight:900;margin-top:12px;display:none;
+padding:10px;background:#071a0f;border-radius:6px;border:1px solid #00e676;font-size:13px}
+
+/* ── RPE SLIDER ── */
+.rpe-row{display:flex;align-items:center;gap:8px;margin:2px 0 10px;padding:6px 8px;
+background:#111118;border-radius:5px}
+.rpe-lbl{font-size:10px;color:#555;font-weight:900;white-space:nowrap;letter-spacing:.5px}
+.rpe-row input[type=range]{flex:1;accent-color:#ffb300;cursor:pointer;height:4px}
+.rpe-val{font-size:13px;font-weight:900;color:#ffb300;min-width:18px;text-align:center}
+.rpe-desc{font-size:10px;color:#666;min-width:70px;text-align:right}
+
+/* ── DEMO TOOLTIP ── */
+.tip-btn{background:none;border:1px solid #2a2a36;color:#444;border-radius:50%;
+width:15px;height:15px;font-size:9px;cursor:pointer;padding:0;line-height:15px;
+text-align:center;margin-left:5px;display:inline-flex;align-items:center;
+justify-content:center;vertical-align:middle;transition:all .15s;flex-shrink:0}
+.tip-btn:hover,.tip-btn.open{border-color:#4da6ff;color:#4da6ff}
+.tip-box{display:none;background:#0a1520;border:1px solid #1e3048;border-radius:6px;
+padding:9px 12px;font-size:11px;color:#7fa8c8;line-height:1.65;margin:3px 0 8px;
+border-left:3px solid #4da6ff;animation:fadeIn .15s ease}
+.tip-box.vis{display:block}
+.tip-box strong{color:#4da6ff}
+@keyframes fadeIn{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:translateY(0)}}
+
+/* ── 1RM CALCULATOR ── */
+#irmWrap{background:#111118;border:1px solid #1e1e30;border-radius:8px;padding:14px;margin-bottom:4px}
+#irmWrap h3{color:#bb86fc;font-size:13px;margin-bottom:10px;letter-spacing:.5px}
+.irm-presets{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:10px}
+.irm-pre{padding:4px 10px;background:#1a1020;border:1px solid #2a2040;color:#777;
+border-radius:4px;font-size:11px;cursor:pointer;transition:all .12s}
+.irm-pre:hover{border-color:#bb86fc;color:#bb86fc}
+.irm-row{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}
+.irm-row input{flex:1;min-width:80px;padding:9px 10px;background:#252530;border:1px solid #383848;
+color:#fff;border-radius:4px;font-size:12px}
+.irm-btn{padding:9px 14px;background:#bb86fc;color:#000;border:none;border-radius:4px;
+font-weight:900;font-size:12px;cursor:pointer;white-space:nowrap}
+.irm-btn:hover{background:#a065e0}
+#irmResult{font-size:13px;font-weight:700;min-height:18px;margin-top:4px}
+
+/* ── DELOAD DETECTOR ── */
+#deloadAlert{background:#1a0505;border:1px solid #cc3333;color:#ff8080;padding:9px 12px;
+border-radius:6px;font-size:12px;margin-top:8px;display:none;line-height:1.55;
+border-left:4px solid #ff4d4d}
+
+/* ── GOALS ── */
+#goalsWrap{background:#111118;border:1px solid #1e1e30;border-radius:8px;padding:14px;margin-top:16px}
+#goalsWrap h3{color:#00e676;font-size:13px;margin-bottom:10px;letter-spacing:.5px}
+.goal-add{display:flex;gap:6px;margin-bottom:12px;flex-wrap:wrap}
+.goal-add input{flex:1;min-width:80px;padding:8px 10px;background:#252530;border:1px solid #383848;
+color:#fff;border-radius:4px;font-size:12px}
+.goal-add-btn{padding:8px 14px;background:#00e676;color:#000;border:none;border-radius:4px;
+font-weight:900;font-size:12px;cursor:pointer}
+.goal-add-btn:hover{background:#00c060}
+.goal-item{margin-bottom:13px}
+.goal-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:5px}
+.goal-name{font-size:12px;color:#ccc;font-weight:700}
+.goal-meta{font-size:11px;color:#555}
+.goal-del{background:none;border:none;color:#2a2a2a;cursor:pointer;font-size:14px;
+padding:0;line-height:1;transition:color .12s}
+.goal-del:hover{color:#ff4d4d}
+.goal-bar-bg{width:100%;height:8px;background:#1c1c26;border-radius:4px;overflow:hidden}
+.goal-bar-fill{height:100%;border-radius:4px;transition:width .5s ease;
+background:linear-gradient(90deg,#00e676,#4da6ff)}
+.goal-bar-fill.done{background:linear-gradient(90deg,#ffd700,#ff8c00)}
+.goal-empty{font-size:12px;color:#444;font-style:italic}
+
+/* ── TIMER PRESETS ── */
+#timerPresets{display:flex;gap:4px;margin-top:5px}
+.tpre{padding:3px 7px;background:#111118;border:1px solid #1e1e28;color:#444;
+border-radius:4px;font-size:9px;font-weight:900;cursor:pointer;transition:all .12s;letter-spacing:.3px}
+.tpre:hover{border-color:#00e676;color:#00e676}
+.tpre.tsel{border-color:#00e676;color:#00e676;background:#071a0f}
+
+/* ── MORNING PROTOCOL ── */
+.morning-wrap{background:#111118;border:1px solid #1e1e30;border-radius:8px;padding:14px;margin-bottom:4px}
+.morning-wrap h3{color:#ffb300;font-size:13px;margin-bottom:2px;letter-spacing:.5px}
+.morning-sub{font-size:11px;color:#444;margin-bottom:12px;font-style:italic}
+.mp-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.mp-card{background:#1a1a22;border-radius:6px;padding:10px 11px;border-left:3px solid #ffb300}
+.mp-card .mp-icon{font-size:16px;margin-bottom:4px}
+.mp-card .mp-title{font-size:11px;font-weight:900;color:#ffb300;margin-bottom:3px;letter-spacing:.3px;text-transform:uppercase}
+.mp-card .mp-text{font-size:11px;color:#888;line-height:1.55}
+@media(max-width:420px){.mp-grid{grid-template-columns:1fr}}
+
+/* ── 1RM EXPLANATION ── */
+.irm-explain{background:#12101a;border:1px solid #2a2040;border-radius:6px;padding:11px 13px;
+margin-bottom:12px;font-size:12px;color:#888;line-height:1.7}
+.irm-explain strong{color:#bb86fc}
+.irm-explain .formula{background:#1a1020;border:1px solid #2a2040;border-radius:4px;
+padding:6px 10px;font-family:monospace;color:#bb86fc;font-size:12px;margin:6px 0;display:block;text-align:center}
+
+/* ── AI COACH ── */
+#aiWrap{background:#0f0f18;border:1px solid #1e1e30;border-radius:10px;padding:16px;margin-top:16px}
+#aiWrap h3{color:#bb86fc;font-size:14px;margin-bottom:3px;letter-spacing:.5px}
+.ai-sub{font-size:11px;color:#444;margin-bottom:12px}
+.ai-msgs{min-height:60px;max-height:320px;overflow-y:auto;margin-bottom:10px;display:flex;flex-direction:column;gap:9px}
+.ai-msg{padding:10px 13px;border-radius:8px;font-size:12px;line-height:1.65;max-width:92%}
+.ai-msg.user{background:#1a1a2e;border:1px solid #2a2a48;color:#aaa;align-self:flex-end;border-radius:8px 8px 2px 8px}
+.ai-msg.bot{background:#130f1e;border:1px solid #2a2040;color:#ccc;align-self:flex-start;border-radius:8px 8px 8px 2px;border-left:3px solid #bb86fc}
+.ai-msg.bot strong{color:#bb86fc}
+.ai-msg.err{border-left-color:#ff4d4d;color:#ff8888}
+.ai-input-row{display:flex;gap:7px}
+.ai-input-row textarea{flex:1;padding:9px 11px;background:#1a1a26;border:1px solid #2a2a38;
+color:#e0e0e0;border-radius:6px;font-size:12px;resize:none;height:40px;font-family:inherit;
+line-height:1.4;transition:border-color .15s}
+.ai-input-row textarea:focus{outline:none;border-color:#bb86fc}
+.ai-send{padding:9px 16px;background:#bb86fc;color:#000;border:none;border-radius:6px;
+font-weight:900;font-size:12px;cursor:pointer;white-space:nowrap;transition:background .15s;align-self:flex-end}
+.ai-send:hover{background:#a065e0}
+.ai-send:disabled{background:#3a2a50;color:#666;cursor:not-allowed}
+.ai-chips{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:10px}
+.ai-chip{padding:4px 10px;background:#1a1020;border:1px solid #2a2040;color:#777;
+border-radius:12px;font-size:10px;cursor:pointer;transition:all .12s}
+.ai-chip:hover{border-color:#bb86fc;color:#bb86fc}
+.ai-thinking{color:#555;font-size:11px;font-style:italic;padding:4px 0}
+@keyframes kDot{0%,80%,100%{opacity:.2}40%{opacity:1}}
+.ai-thinking span{animation:kDot 1.4s ease-in-out infinite both}
+.ai-thinking span:nth-child(2){animation-delay:.2s}
+.ai-thinking span:nth-child(3){animation-delay:.4s}
+</style>
+
+</head>
+<body>
+
+<!-- ═══ FLOATING CARDIO TIMER ═══ -->
+
+<div id="timerFloat">
+  <div id="timerRing" onclick="toggleTimer()">
+    <div id="timerTime">2:00</div>
+    <div id="timerLbl">Cardio</div>
+  </div>
+  <div id="timerRst" onclick="resetTimer()">↺ reset</div>
+  <div id="timerPresets">
+    <button class="tpre tsel" onclick="setTimerDur(120,this)">2:00</button>
+    <button class="tpre" onclick="setTimerDur(90,this)">1:30</button>
+    <button class="tpre" onclick="setTimerDur(60,this)">1:00</button>
+    <button class="tpre" onclick="setTimerDur(45,this)">0:45</button>
+  </div>
+</div>
+
+<div class="container">
+
+  <!-- DAY BANNER + PICKER -->
+
+  <div id="dayBanner"></div>
+  <div id="dayPicker">
+    <div class="dp-label">Training Day Override — or let it Auto-Detect</div>
+    <button class="dp-btn" data-day="1" onclick="pickDay(1)">Mon</button>
+    <button class="dp-btn" data-day="2" onclick="pickDay(2)">Tue</button>
+    <button class="dp-btn" data-day="3" onclick="pickDay(3)">Wed</button>
+    <button class="dp-btn" data-day="4" onclick="pickDay(4)">Thu</button>
+    <button class="dp-btn" data-day="5" onclick="pickDay(5)">Fri</button>
+    <button class="dp-btn" data-day="6" onclick="pickDay(6)">Sat</button>
+    <button class="dp-btn" data-day="0" onclick="pickDay(0)">Sun</button>
+    <button class="dp-auto" id="dpAuto" onclick="pickAuto()">⟳ Auto</button>
+  </div>
+
+  <h1>Project 007</h1>
+  <div class="sub">Master Training Log &amp; Forever Memory</div>
+
+  <!-- DIRECTIVES -->
+
+  <h2>Agent Directives</h2>
+  <div class="mindset-box"><h4>1. 10-Min Mental Check</h4>How did I sleep? Energy level? Nutrition? Exhausted → 80% intensity or switch to Recovery.</div>
+  <div class="mindset-box"><h4>2. Train Like a Child</h4>Don't let it become a grind. Kick a ball, swim, challenge a buddy. Have fun.</div>
+  <div class="mindset-box"><h4>3. Performance Sleep &amp; Naps</h4>Sleep is your most powerful recovery tool. Athlete's nap = strictly under 20 minutes.</div>
+  <div class="mindset-box"><h4>4. Shock the Body</h4>Your body is lazy. Change machines, modify tempo, get outside whenever possible.</div>
+
+  <!-- MORNING PROTOCOL -->
+
+  <h2>🌅 Morning Protocol — Waterson's Daily Start</h2>
+  <div class="morning-wrap">
+    <h3>What Simon Waterson recommends every single morning</h3>
+    <div class="morning-sub">Direct from the book — the pre-training rituals he used with Daniel Craig and all his actors.</div>
+    <div class="mp-grid">
+      <div class="mp-card">
+        <div class="mp-icon">💧</div>
+        <div class="mp-title">Water First</div>
+        <div class="mp-text">Drink a glass of water immediately on waking. Repeat before bed. Sip throughout the day — never gulp large amounts at once as it disrupts digestion.</div>
+      </div>
+      <div class="mp-card">
+        <div class="mp-icon">☕</div>
+        <div class="mp-title">Pre-Workout Espresso</div>
+        <div class="mp-text">Daniel and Simon had an espresso before every session. Zero calories, signals to your brain it's time to train. Always pair it with a glass of water to stay hydrated.</div>
+      </div>
+      <div class="mp-card">
+        <div class="mp-icon">🧠</div>
+        <div class="mp-title">10-Min Mental Check</div>
+        <div class="mp-text">Before training: How did I sleep? How is my energy? Any niggles? Rate yourself 1–10. If under 5 — drop intensity by 20% or switch to active recovery.</div>
+      </div>
+      <div class="mp-card">
+        <div class="mp-icon">🥗</div>
+        <div class="mp-title">Breakfast Protocol</div>
+        <div class="mp-text">On set, Daniel ate rye toast, poached eggs, avocado, kale and sauerkraut. The sauerkraut (probiotic) is key — good gut health makes every other nutrition decision count more.</div>
+      </div>
+      <div class="mp-card">
+        <div class="mp-icon">🌿</div>
+        <div class="mp-title">Anti-Inflammatory Shot</div>
+        <div class="mp-text">Daily shot of turmeric or ginger. Reduces hidden inflammation from training. Also: lemon + ginger for immune support, wheatgrass for energy. Take before or with breakfast.</div>
+      </div>
+      <div class="mp-card">
+        <div class="mp-icon">😴</div>
+        <div class="mp-title">Athlete's Nap Rule</div>
+        <div class="mp-text">If you need a nap — keep it strictly under 20 minutes. Any longer and your body enters deep sleep, causing grogginess that ruins the afternoon session. Set an alarm.</div>
+      </div>
+      <div class="mp-card">
+        <div class="mp-icon">🌤️</div>
+        <div class="mp-title">Get Outside</div>
+        <div class="mp-text">Nature first — always. Vitamin D, fresh air and natural distractions are better than any supplement. Walk or cycle to the gym whenever possible instead of driving.</div>
+      </div>
+      <div class="mp-card">
+        <div class="mp-icon">🍽️</div>
+        <div class="mp-title">Six Brunches Rule</div>
+        <div class="mp-text">Eat smaller meals every 2–3 hours instead of 3 large ones. Less bloat, more energy, fewer cravings. Know today's theme: Mon Vegetarian, Tue Pescatarian, Wed Vegan, Thu White Meat, Fri Red Meat.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MISSION MEMORY -->
+
+  <h2>🧠 Mission Memory</h2>
+  <div class="memory-box">
+    <div style="font-size:12px;color:#666;margin-bottom:7px">Goals, technique cues, PRs to chase — saved permanently.</div>
+    <textarea id="missionNotes" placeholder="e.g. — Target 25 pull-ups by end of month&#10;— Keep elbows tucked on dips&#10;— DL: neutral spine, brace core first"></textarea>
+    <button class="mem-btn" onclick="saveNotes()">Save Notes</button>
+    <div id="notesSaved">✓ Saved to memory</div>
+  </div>
+
+  <!-- 1RM CALCULATOR -->
+
+  <h2>🔢 1RM Calculator</h2>
+  <div id="irmWrap">
+    <h3>Estimate Your 1-Rep Max (One Rep Maximum)</h3>
+    <div class="irm-explain">
+      <strong>What is a 1RM?</strong> Your 1-Rep Max is the maximum weight you can lift for exactly one rep with perfect form. It's the gold standard for measuring raw strength. John Krasinski used it as his primary training metric — Simon Waterson writes that they would test it every 4–6 weeks to confirm strength was being built or maintained.<br><br>
+      <strong>Why not just test it directly?</strong> Lifting your absolute max every session risks injury and requires full recovery. Instead, this calculator estimates it from a working set you've already done — any weight and rep count you're comfortable with.<br><br>
+      <strong>The Epley Formula</strong> (1985) — one of the most accurate estimation methods:
+      <span class="formula">1RM = Weight × (1 + Reps ÷ 30)</span>
+      Example: 80kg × 10 reps → 80 × (1 + 10/30) = 80 × 1.333 = <strong style="color:#bb86fc">106.7 kg estimated 1RM</strong><br><br>
+      <strong>How to use this in your training:</strong> Once you know your 1RM, you can set intelligent working weights. The book recommends never dropping below 80% of your 1RM even in maintenance phases. The breakdown table below shows exact weights per rep range — use it to plan your sets for the week.
+    </div>
+    <div class="irm-presets">
+      <button class="irm-pre" onclick="fillIRM('Deadlift')">Deadlift</button>
+      <button class="irm-pre" onclick="fillIRM('Squat')">Squat</button>
+      <button class="irm-pre" onclick="fillIRM('Cable Fly')">Cable Fly</button>
+      <button class="irm-pre" onclick="fillIRM('Bench Press')">Bench Press</button>
+      <button class="irm-pre" onclick="fillIRM('Lunges')">Lunges</button>
+    </div>
+    <div class="irm-row">
+      <input type="text"   id="irmEx"   placeholder="Exercise name">
+      <input type="number" id="irmW"    placeholder="Weight (kg)">
+      <input type="number" id="irmR"    placeholder="Reps">
+      <button class="irm-btn" onclick="calcIRM()">Calculate</button>
+    </div>
+    <div id="irmResult"></div>
+  </div>
+  <div id="deloadAlert"></div>
+
+  <form id="wf">
+
+  <!-- ═══ ACTIVATION ═══ -->
+
+  <h2>Activation — Every Session First</h2>
+  <div class="act-box">
+    <h4>⚡ 10–15 Min Protocol (Book: Required)</h4>
+    <ol>
+      <li><strong>Fun warmup (10 min):</strong> Throw a rugby ball, bike ride, kick a football — assess energy while moving.</li>
+      <li><strong>Dynamic stretches:</strong> Tick off below. No static holds — muscles need movement.</li>
+      <li><strong>Brain check:</strong> Rate energy 1–10. Adjust intensity. Note any niggles.</li>
+    </ol>
+  </div>
+  <div class="exercise-card">
+    <!-- Activation: bouncing figure -->
+    <div class="fig-box grn">
+      <svg class="fig" viewBox="0 0 46 62">
+        <g class="aBounce">
+          <circle class="hd skG" cx="23" cy="9" r="6"/>
+          <line class="skG" x1="23" y1="15" x2="23" y2="36"/>
+          <line class="skG" x1="23" y1="22" x2="11" y2="15"/>
+          <line class="skG" x1="23" y1="22" x2="35" y2="15"/>
+          <line class="skG" x1="23" y1="36" x2="16" y2="50"/>
+          <line class="skG" x1="23" y1="36" x2="30" y2="50"/>
+        </g>
+      </svg>
+    </div>
+    <div class="details">
+      <label class="g">Warmup Activity</label>
+      <div class="inputs">
+        <input type="number" id="act_dur" placeholder="Duration (mins)">
+        <input type="text" id="act_type" placeholder="Activity (ball, bike…)">
+      </div>
+      <label class="g">Energy (1–10) &amp; Notes</label>
+      <div class="inputs">
+        <input type="number" id="act_energy" placeholder="Energy (1–10)" min="1" max="10">
+        <input type="text" id="act_notes" placeholder="Niggles / sleep / mood">
+      </div>
+      <label class="g">Dynamic Stretches</label>
+      <div class="scount">Completed: <span id="sc1">0</span> / 10</div>
+      <div class="stretch-grid" id="sg1">
+        <label class="sitem"><input type="checkbox" class="cb1"> Bear Crawl → Pigeon</label>
+        <label class="sitem"><input type="checkbox" class="cb1"> Narrow Squat → Abductor</label>
+        <label class="sitem"><input type="checkbox" class="cb1"> Reverse Lunge Hip Flexor</label>
+        <label class="sitem"><input type="checkbox" class="cb1"> Mountain Climber Hamstring</label>
+        <label class="sitem"><input type="checkbox" class="cb1"> Sit-up Lumbar Twist</label>
+        <label class="sitem"><input type="checkbox" class="cb1"> Kneeling → Standing Foot</label>
+        <label class="sitem"><input type="checkbox" class="cb1"> Quad Stretch Lunge Pull</label>
+        <label class="sitem"><input type="checkbox" class="cb1"> Side Spider Crawl</label>
+        <label class="sitem"><input type="checkbox" class="cb1"> Pedal to Standing</label>
+        <label class="sitem"><input type="checkbox" class="cb1"> Plank → Pike → Cobra</label>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══ PART 1: UPPER BODY ═══ -->
+
+  <h2>Part 1: Upper-Body (Mon &amp; Thu)</h2>
+  <div class="instruction-box">
+    <strong>HOW TO EXECUTE:</strong> Go through once — <span class="r">do NOT repeat supersets</span>.<br>
+    Target: <span class="r">25 reps per exercise</span> (scale to 15–25 when starting).<br>
+    <ol>
+      <li>Do Exercise A for <span class="r">25 reps</span>.</li>
+      <li>Immediately do Exercise B for <span class="r">25 reps</span>.</li>
+      <li>Rest, stretch, hydrate between supersets.</li>
+      <li>Continue to next superset until all 5 are done.</li>
+    </ol>
+  </div>
+  <div id="prAlert"></div>
+
+  <!-- SS1: Cable Fly + Ab Rollout -->
+
+  <div class="exercise-card">
+    <div class="fig-box">
+      <svg class="fig" viewBox="0 0 46 62">
+        <!-- standing figure, arms in cable fly motion -->
+        <circle class="hd sk" cx="23" cy="9" r="6"/>
+        <line class="sk" x1="23" y1="15" x2="23" y2="37"/>
+        <line class="sk aFlyL" x1="23" y1="22" x2="3" y2="20"/>
+        <line class="sk aFlyR" x1="23" y1="22" x2="43" y2="20"/>
+        <line class="sk" x1="23" y1="37" x2="16" y2="53"/>
+        <line class="sk" x1="23" y1="37" x2="30" y2="53"/>
+      </svg>
+    </div>
+    <div class="details">
+      <h3>Superset 1</h3>
+      <label>A: Cable Chest Fly <span class="rbadge">25 reps</span><button type="button" class="tip-btn" onclick="toggleTip('t1a',this)">ℹ</button></label>
+      <div class="tip-box" id="t1a"><strong>Form:</strong> Split-squat stance, back to cables. Bring both cables up with soft elbows until they reach forehead height. Squeeze chest for 2 seconds. Return slow and controlled. Uses chest, shoulders and core stabilisers.</div>
+      <div class="inputs">
+        <input type="number" id="u1ar" placeholder="Reps Done">
+        <input type="number" id="u1aw" placeholder="Wt (kg)">
+      </div>
+      <label>B: Abdominal Rollout <span class="rbadge">25 reps</span><button type="button" class="tip-btn" onclick="toggleTip('t1b',this)">ℹ</button></label>
+      <div class="tip-box" id="t1b"><strong>Form:</strong> Kneel, ab roller in front, ankles crossed. Roll out keeping core braced — hold 2 sec near horizontal. Roll back. As you progress, go further out and vary the angle. Works abs, obliques and lower back isometrically.</div>
+      <div class="inputs">
+        <input type="number" id="u1br" placeholder="Reps Done">
+        <input type="text" id="u1bn" placeholder="Notes">
+      </div>
+      <div class="rpe-row">
+        <span class="rpe-lbl">RPE</span>
+        <input type="range" id="rpe1" min="1" max="10" value="7" oninput="updRPE('rpe1','rv1','rd1')">
+        <span class="rpe-val" id="rv1">7</span>
+        <span class="rpe-desc" id="rd1">Hard</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- SS2: BOSU Push-up + Pull-up -->
+
+  <div class="exercise-card">
+    <div class="fig-box">
+      <svg class="fig" viewBox="0 0 46 62">
+        <!-- Pull-up: bar at top, figure hanging and pulling up -->
+        <line class="sk" x1="4" y1="5" x2="42" y2="5" stroke-width="3"/>
+        <line class="sk" x1="16" y1="5" x2="17" y2="16"/>
+        <line class="sk" x1="30" y1="5" x2="29" y2="16"/>
+        <g class="aPullup">
+          <circle class="hd sk" cx="23" cy="22" r="6"/>
+          <line class="sk" x1="23" y1="28" x2="23" y2="46"/>
+          <line class="sk" x1="23" y1="46" x2="17" y2="58"/>
+          <line class="sk" x1="23" y1="46" x2="29" y2="58"/>
+        </g>
+      </svg>
+    </div>
+    <div class="details">
+      <h3>Superset 2</h3>
+      <label>A: BOSU Mountain Climber Push-up <span class="rbadge">25 reps</span><button type="button" class="tip-btn" onclick="toggleTip('t2a',this)">ℹ</button></label>
+      <div class="tip-box" id="t2a"><strong>Form:</strong> Push-up position gripping each side of the BOSU. Drive each knee to chest alternating — then lower chest to the ball for a 3-second count, explode back up. Engages strength, core stability and dynamic movement together.</div>
+      <div class="inputs">
+        <input type="number" id="u2ar" placeholder="Reps Done">
+        <input type="text" id="u2an" placeholder="Notes">
+      </div>
+      <label>B: Traditional Pull-up <span class="rbadge">25 reps</span><button type="button" class="tip-btn" onclick="toggleTip('t2b',this)">ℹ</button></label>
+      <div class="tip-box" id="t2b"><strong>Form:</strong> Overhand grip, hands just over shoulder-width. Cross ankles, raise heels to 90° — stops rocking, forces correct muscle engagement. Pull chin slightly above bar. To assist: put a bench under to jump up and lower slowly.</div>
+      <div class="inputs">
+        <input type="number" id="u2br" placeholder="Reps Done">
+        <input type="number" id="u2bw" placeholder="Assist / Add Wt (kg)">
+      </div>
+      <div class="rpe-row">
+        <span class="rpe-lbl">RPE</span>
+        <input type="range" id="rpe2" min="1" max="10" value="7" oninput="updRPE('rpe2','rv2','rd2')">
+        <span class="rpe-val" id="rv2">7</span>
+        <span class="rpe-desc" id="rd2">Hard</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- SS3: Russian Twist + Side Obliques -->
+
+  <div class="exercise-card">
+    <div class="fig-box">
+      <svg class="fig" viewBox="0 0 46 62">
+        <!-- Seated figure, torso twisting -->
+        <circle class="hd sk" cx="23" cy="16" r="6"/>
+        <g class="aTwist">
+          <line class="sk" x1="23" y1="22" x2="23" y2="38"/>
+          <line class="sk" x1="23" y1="28" x2="8"  y2="26"/>
+          <line class="sk" x1="23" y1="28" x2="38" y2="26"/>
+        </g>
+        <!-- seated legs static -->
+        <line class="sk" x1="23" y1="38" x2="11" y2="48"/>
+        <line class="sk" x1="23" y1="38" x2="35" y2="48"/>
+        <line class="sk" x1="8"  y1="55" x2="38" y2="55" stroke-dasharray="4,3"/>
+      </svg>
+    </div>
+    <div class="details">
+      <h3>Superset 3</h3>
+      <label>A: Russian Twist <span class="rbadge">25 reps</span><button type="button" class="tip-btn" onclick="toggleTip('t3a',this)">ℹ</button></label>
+      <div class="tip-box" id="t3a"><strong>Form:</strong> Sit on mat, legs at 45°, ankles crossed. Lift feet 6 inches. Twist left — resistance item touches floor — return centre, twist right. Keep lower back engaged. Medicine ball, kettlebell or dumbbell all work.</div>
+      <div class="inputs">
+        <input type="number" id="u3ar" placeholder="Reps Done">
+        <input type="number" id="u3aw" placeholder="Wt (kg)">
+      </div>
+      <label>B: Side Obliques Bend <span class="rbadge">25 each side</span><button type="button" class="tip-btn" onclick="toggleTip('t3b',this)">ℹ</button></label>
+      <div class="tip-box" id="t3b"><strong>Form:</strong> Stand shoulder-width, weight in one hand, other hand on head. Lean sideways with the weight until it drops below knee — feel the oblique engage. Return to upright. Progress with heavier weights or a cable/band overhead for variety.</div>
+      <div class="inputs">
+        <input type="number" id="u3br" placeholder="Reps Done">
+        <input type="number" id="u3bw" placeholder="Wt (kg)">
+      </div>
+      <div class="rpe-row">
+        <span class="rpe-lbl">RPE</span>
+        <input type="range" id="rpe3" min="1" max="10" value="7" oninput="updRPE('rpe3','rv3','rd3')">
+        <span class="rpe-val" id="rv3">7</span>
+        <span class="rpe-desc" id="rd3">Hard</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- SS4: TRX Row + Dips -->
+
+  <div class="exercise-card">
+    <div class="fig-box">
+      <svg class="fig" viewBox="0 0 46 62">
+        <!-- Dip bars + figure going down -->
+        <line class="sk" x1="7"  y1="16" x2="7"  y2="44"/>
+        <line class="sk" x1="39" y1="16" x2="39" y2="44"/>
+        <line class="sk" x1="2"  y1="16" x2="14" y2="16" stroke-width="2.8"/>
+        <line class="sk" x1="32" y1="16" x2="44" y2="16" stroke-width="2.8"/>
+        <g class="aDips">
+          <circle class="hd sk" cx="23" cy="14" r="6"/>
+          <line class="sk" x1="23" y1="20" x2="23" y2="38"/>
+          <line class="sk" x1="23" y1="24" x2="7"  y2="16"/>
+          <line class="sk" x1="23" y1="24" x2="39" y2="16"/>
+          <line class="sk" x1="23" y1="38" x2="17" y2="50"/>
+          <line class="sk" x1="23" y1="38" x2="29" y2="50"/>
+        </g>
+      </svg>
+    </div>
+    <div class="details">
+      <h3>Superset 4</h3>
+      <label>A: TRX Row and Curl <span class="rbadge">25 reps</span><button type="button" class="tip-btn" onclick="toggleTip('t4a',this)">ℹ</button></label>
+      <div class="tip-box" id="t4a"><strong>Form:</strong> Pistol grip, walk back until you find the right angle. Row — pull with elbows tucked, shoulder blades retract. Then flip to underhand grip — bicep curl to forehead. As you progress, lean further back until almost horizontal.</div>
+      <div class="inputs">
+        <input type="number" id="u4ar" placeholder="Reps Done">
+        <input type="text" id="u4an" placeholder="Notes">
+      </div>
+      <label>B: Bodyweight Dips <span class="rbadge">25 reps</span><button type="button" class="tip-btn" onclick="toggleTip('t4b',this)">ℹ</button></label>
+      <div class="tip-box" id="t4b"><strong>Form:</strong> Elbows locked behind, ankles crossed, chest high. Focus forward. Lower until elbows reach 90° — return to locked out. Add a dumbbell or plate between legs to progress. Best barometer of pure upper-body strength.</div>
+      <div class="inputs">
+        <input type="number" id="u4br" placeholder="Reps Done">
+        <input type="number" id="u4bw" placeholder="Added Wt (kg)">
+      </div>
+      <div class="rpe-row">
+        <span class="rpe-lbl">RPE</span>
+        <input type="range" id="rpe4" min="1" max="10" value="7" oninput="updRPE('rpe4','rv4','rd4')">
+        <span class="rpe-val" id="rv4">7</span>
+        <span class="rpe-desc" id="rd4">Hard</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- SS5: Hanging Leg Raise + BOSU Cable -->
+
+  <div class="exercise-card">
+    <div class="fig-box">
+      <svg class="fig" viewBox="0 0 46 62">
+        <!-- Hanging from bar, legs raising -->
+        <line class="sk" x1="4" y1="4" x2="42" y2="4" stroke-width="3"/>
+        <line class="sk" x1="16" y1="4" x2="17" y2="14"/>
+        <line class="sk" x1="30" y1="4" x2="29" y2="14"/>
+        <circle class="hd sk" cx="23" cy="20" r="6"/>
+        <line class="sk" x1="23" y1="26" x2="23" y2="42"/>
+        <g class="aHang">
+          <line class="sk" x1="23" y1="42" x2="17" y2="56"/>
+          <line class="sk" x1="23" y1="42" x2="29" y2="56"/>
+        </g>
+      </svg>
+    </div>
+    <div class="details">
+      <h3>Superset 5</h3>
+      <label>A: Hanging Leg Raise / Windscreen Wiper <span class="rbadge">25 reps</span><button type="button" class="tip-btn" onclick="toggleTip('t5a',this)">ℹ</button></label>
+      <div class="tip-box" id="t5a"><strong>Form:</strong> Hang overhand, arms locked. Bring knees to chest — touch floor lightly to add intensity. Windscreen Wiper: knees up, rotate 45° left, return, 45° right. Progress: keep legs straight or hold dumbbell between feet.</div>
+      <div class="inputs">
+        <input type="number" id="u5ar" placeholder="Reps Done">
+        <input type="text" id="u5an" placeholder="Notes">
+      </div>
+      <label>B: Reverse BOSU Cable Retraction <span class="rbadge">25 reps</span><button type="button" class="tip-btn" onclick="toggleTip('t5b',this)">ℹ</button></label>
+      <div class="tip-box" id="t5b"><strong>Form:</strong> Stand on BOSU hard-side up, face cable machine. Cross right hand to left cable, left hand to right cable — arms crossed. Soft knees, find a focal point on the wall. Open arms to crucifix position squeezing shoulder blades back. Hold 4 sec, return. Excellent for posture and stunt prep.</div>
+      <div class="inputs">
+        <input type="number" id="u5br" placeholder="Reps Done">
+        <input type="number" id="u5bw" placeholder="Wt (kg)">
+      </div>
+      <div class="rpe-row">
+        <span class="rpe-lbl">RPE</span>
+        <input type="range" id="rpe5" min="1" max="10" value="7" oninput="updRPE('rpe5','rv5','rd5')">
+        <span class="rpe-val" id="rv5">7</span>
+        <span class="rpe-desc" id="rd5">Hard</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══ PART 2: 5-2 LEGS ═══ -->
+
+  <h2>Part 2: 5-2 Legs &amp; Cardio (Tue &amp; Fri)</h2>
+  <div class="instruction-box">
+    <strong>HOW IT STACKS — 5 ROUNDS:</strong> Each round you add one exercise.
+    2-minute treadmill cardio after <em>every</em> round — use the timer ↘<br>
+    Log your <span class="r">heaviest weight</span> used across the rounds below.
+  </div>
+
+  <!-- Visual round stacking diagram -->
+
+  <div class="round-vis">
+    <div class="rrow"><span class="rlabel">Round 1</span><span class="epill">A</span><span class="rnote">× 25</span><span class="arr">→</span><span class="cpill">🏃 2 min</span></div>
+    <div class="rrow"><span class="rlabel">Round 2</span><span class="epill">A</span><span class="epill">B</span><span class="rnote">× 20 ea</span><span class="arr">→</span><span class="cpill">🏃 2 min</span></div>
+    <div class="rrow"><span class="rlabel">Round 3</span><span class="epill">A</span><span class="epill">B</span><span class="epill">C</span><span class="rnote">× 15 ea</span><span class="arr">→</span><span class="cpill">🏃 2 min</span></div>
+    <div class="rrow"><span class="rlabel">Round 4</span><span class="epill">A</span><span class="epill">B</span><span class="epill">C</span><span class="epill">D</span><span class="rnote">× 10 ea</span><span class="arr">→</span><span class="cpill">🏃 2 min</span></div>
+    <div class="rrow"><span class="rlabel">Round 5</span><span class="epill">A</span><span class="epill">B</span><span class="epill">C</span><span class="epill">D</span><span class="epill">E</span><span class="rnote">× 8 ea</span><span class="arr">→</span><span class="cpill">✅ Done</span></div>
+  </div>
+
+  <div class="exercise-card">
+    <div class="fig-box org">
+      <svg class="fig" viewBox="0 0 46 62">
+        <!-- Deadlift: figure bending to pick up barbell -->
+        <line class="skO" x1="6" y1="58" x2="40" y2="58" stroke-width="2.8"/>
+        <circle class="skO" cx="9"  cy="58" r="5" fill="none"/>
+        <circle class="skO" cx="37" cy="58" r="5" fill="none"/>
+        <g class="aDL">
+          <circle class="hd skO" cx="23" cy="8" r="6"/>
+          <line class="skO" x1="23" y1="14" x2="23" y2="34"/>
+          <line class="skO" x1="23" y1="20" x2="12" y2="16"/>
+          <line class="skO" x1="23" y1="20" x2="34" y2="16"/>
+          <line class="skO" x1="23" y1="34" x2="16" y2="48"/>
+          <line class="skO" x1="23" y1="34" x2="30" y2="48"/>
+        </g>
+      </svg>
+    </div>
+    <div class="details">
+      <label class="o">A: Deadlift <span class="rbadge o">Heaviest Round</span></label>
+      <div class="inputs">
+        <input type="number" id="lAr" placeholder="Max Reps">
+        <input type="number" id="lAw" placeholder="Wt (kg)">
+      </div>
+      <label class="o">B: Squats</label>
+      <div class="inputs">
+        <input type="number" id="lBr" placeholder="Max Reps">
+        <input type="number" id="lBw" placeholder="Wt (kg)">
+      </div>
+      <label class="o">C: Weighted Lunges</label>
+      <div class="inputs">
+        <input type="number" id="lCr" placeholder="Max Reps">
+        <input type="number" id="lCw" placeholder="Wt (kg)">
+      </div>
+      <label class="o">D: BOSU Stepovers</label>
+      <div class="inputs">
+        <input type="number" id="lDr" placeholder="Max Reps">
+        <input type="text" id="lDn" placeholder="Notes">
+      </div>
+      <label class="o">E: Burpees with a Jump</label>
+      <div class="inputs">
+        <input type="number" id="lEr" placeholder="Max Reps">
+        <input type="text" id="lEn" placeholder="Notes">
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══ PART 3: RECOVERY ═══ -->
+
+  <h2>Part 3: Active Recovery (Wed)</h2>
+  <div class="instruction-box">
+    <strong>HOW TO EXECUTE:</strong> Recovery is a workout — do not sit on the couch.<br>
+    <ol>
+      <li>Treadmill: 45-minute steep incline walk.</li>
+      <li>Hydrate continuously throughout.</li>
+      <li>Complete all 10 dynamic stretches — 10 reps each — to flush toxins.</li>
+    </ol>
+  </div>
+  <div class="exercise-card">
+    <div class="fig-box grn">
+      <svg class="fig" viewBox="0 0 46 62">
+        <!-- Walking figure -->
+        <circle class="hd skG" cx="23" cy="9" r="6"/>
+        <line class="skG" x1="23" y1="15" x2="23" y2="37"/>
+        <line class="skG aWalkL" x1="23" y1="22" x2="36" y2="30"/>
+        <line class="skG aWalkR" x1="23" y1="22" x2="10" y2="30"/>
+        <line class="skG aWalkL" x1="23" y1="37" x2="33" y2="52"/>
+        <line class="skG aWalkR" x1="23" y1="37" x2="13" y2="52"/>
+        <line class="skG" x1="4" y1="59" x2="42" y2="59" stroke-dasharray="5,3"/>
+      </svg>
+    </div>
+    <div class="details">
+      <label class="g">Treadmill Metrics</label>
+      <div class="inputs">
+        <input type="number" id="d3t" placeholder="Time (mins)">
+        <input type="number" id="d3i" placeholder="Incline %">
+      </div>
+      <div class="inputs">
+        <input type="number" id="d3d" placeholder="Distance (km)">
+        <input type="number" id="d3c" placeholder="Calories">
+      </div>
+      <label class="g">Dynamic Stretches Completed</label>
+      <div class="scount">Completed: <span id="sc2">0</span> / 10</div>
+      <div class="stretch-grid">
+        <label class="sitem"><input type="checkbox" class="cb2"> Bear Crawl → Pigeon</label>
+        <label class="sitem"><input type="checkbox" class="cb2"> Narrow Squat → Abductor</label>
+        <label class="sitem"><input type="checkbox" class="cb2"> Reverse Lunge Hip Flexor</label>
+        <label class="sitem"><input type="checkbox" class="cb2"> Mountain Climber Hamstring</label>
+        <label class="sitem"><input type="checkbox" class="cb2"> Sit-up Lumbar Twist</label>
+        <label class="sitem"><input type="checkbox" class="cb2"> Kneeling → Standing Foot</label>
+        <label class="sitem"><input type="checkbox" class="cb2"> Quad Stretch Lunge Pull</label>
+        <label class="sitem"><input type="checkbox" class="cb2"> Side Spider Crawl</label>
+        <label class="sitem"><input type="checkbox" class="cb2"> Pedal to Standing</label>
+        <label class="sitem"><input type="checkbox" class="cb2"> Plank → Pike → Cobra</label>
+      </div>
+      <label class="g">Feel &amp; Notes</label>
+      <div class="inputs">
+        <input type="text" id="d3n" placeholder="How do you feel today?">
+      </div>
+    </div>
+  </div>
+
+<button type="button" class="btn sbtn" onclick="saveSession()">Save Mission Data</button>
+
+  <div class="toast" id="toast">✅ Mission Logged! Memory Updated.</div>
+  </form>
+
+  <!-- VOLUME CHART -->
+
+  <div id="chartWrap">
+    <h3>📈 Volume Trend (Last 8 Sessions)</h3>
+    <canvas id="volChart"></canvas>
+    <div class="clegend">
+      <div class="clitem"><div class="cldot" style="background:#ff8c00"></div>Deadlift Vol</div>
+      <div class="clitem"><div class="cldot" style="background:#4da6ff"></div>Squat Vol</div>
+      <div class="clitem"><div class="cldot" style="background:#00e676"></div>Cable Fly Vol</div>
+    </div>
+  </div>
+
+  <!-- GOALS -->
+
+  <div id="goalsWrap">
+    <h3>🎯 Goals &amp; Progress Tracker</h3>
+    <div style="font-size:11px;color:#444;margin-bottom:10px">Set a target — the tracker matches it against your logged PRs automatically.</div>
+    <div class="goal-add">
+      <input type="text"   id="gnm"  placeholder="Exercise (e.g. Deadlift)">
+      <input type="number" id="gtgt" placeholder="Target value">
+      <input type="text"   id="gunit" placeholder="kg or reps">
+      <button class="goal-add-btn" onclick="addGoal()">+ Goal</button>
+    </div>
+    <div id="goalsList"></div>
+  </div>
+
+  <!-- AI COACH -->
+
+  <h2>🤖 AI Coach — Ask Anything</h2>
+  <div id="aiWrap">
+    <h3>Your Personal Training Coach</h3>
+    <div class="ai-sub">Powered by Claude AI. Knows the Intelligent Fitness book, your workout structure, and can coach you on form, nutrition, recovery and mindset. Ask anything.</div>
+    <div class="ai-chips">
+      <span class="ai-chip" onclick="aiAsk('What should I eat before today\'s training session?')">Pre-workout nutrition?</span>
+      <span class="ai-chip" onclick="aiAsk('My energy is low today — should I still train?')">Low energy today</span>
+      <span class="ai-chip" onclick="aiAsk('How do I know if I need a deload week?')">Do I need a deload?</span>
+      <span class="ai-chip" onclick="aiAsk('Explain the 5-2 method and why it works')">Explain 5-2 method</span>
+      <span class="ai-chip" onclick="aiAsk('How should I warm up before the upper body supersets?')">Warm-up advice</span>
+      <span class="ai-chip" onclick="aiAsk('What does the book say about sleep and recovery?')">Sleep & recovery tips</span>
+    </div>
+    <div class="ai-msgs" id="aiMsgs">
+      <div class="ai-msg bot">👋 I'm your AI coach, trained on Simon Waterson's <em>Intelligent Fitness</em> and your Project 007 programme. Ask me about form, nutrition, recovery, or anything else. Tap a quick question above to get started.</div>
+    </div>
+    <div class="ai-input-row">
+      <textarea id="aiInput" placeholder="Ask your coach…" onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();sendAI()}"></textarea>
+      <button class="ai-send" id="aiSend" onclick="sendAI()">Send</button>
+    </div>
+  </div>
+
+  <!-- HISTORY -->
+
+  <h2>Intelligence History</h2>
+  <div id="hist"></div>
+  <button type="button" class="btn cbtn" onclick="clearAll()">Burn Protocol (Clear All Data)</button>
+
+</div><!-- /container -->
+
+<script>
+// ── STATE ──────────────────────────────────────────────
+let history = [];
+let prs = {};
+
+// ── INIT ──────────────────────────────────────────────
+window.addEventListener('load', () => {
+  history = JSON.parse(localStorage.getItem('b007_hist')) || [];
+  prs     = JSON.parse(localStorage.getItem('b007_prs'))  || {};
+
+  loadFieldValues();
+  loadNotesMem();
+  loadGoals();
+  initStretch();
+  renderDayBanner();
+  renderHistory();
+  drawChart();
+  checkDeload();
+  renderGoals();
+});
+
+window.addEventListener('resize', drawChart);
+
+// ── DAY BANNER + PICKER ───────────────────────────────
+const DAY_CFG = {
+  1:{c:'db-upper',    sc:'sel-upper',   i:'💪', m:'UPPER BODY DAY'},
+  4:{c:'db-upper',    sc:'sel-upper',   i:'💪', m:'UPPER BODY DAY'},
+  2:{c:'db-legs',     sc:'sel-legs',    i:'🏋️', m:'LEGS & CARDIO DAY'},
+  5:{c:'db-legs',     sc:'sel-legs',    i:'🏋️', m:'LEGS & CARDIO DAY'},
+  3:{c:'db-recover',  sc:'sel-recover', i:'🔄', m:'ACTIVE RECOVERY DAY'},
+  0:{c:'db-rest',     sc:'sel-rest',    i:'😴', m:'WEEKEND — Rest or Active Recovery'},
+  6:{c:'db-rest',     sc:'sel-rest',    i:'😴', m:'WEEKEND — Rest or Active Recovery'},
+};
+const DAY_NAMES = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+
+function renderDayBanner() {
+  const saved = localStorage.getItem('b007_dayOverride');
+  const isAuto = (saved === null);
+  const d = isAuto ? new Date().getDay() : parseInt(saved, 10);
+  applyDayBanner(d, isAuto);
+  highlightPicker(d, isAuto);
+}
+
+function applyDayBanner(d, isAuto) {
+  const b = document.getElementById('dayBanner');
+  const x = DAY_CFG[d];
+  b.className = 'day-banner ' + x.c;
+  const autoTag = isAuto ? ' <span style="font-size:9px;opacity:.6;letter-spacing:.5px">(AUTO)</span>' : ' <span style="font-size:9px;opacity:.6;letter-spacing:.5px">(MANUAL)</span>';
+  b.innerHTML = x.i + '&nbsp;&nbsp;' + DAY_NAMES[d].toUpperCase() + '&nbsp;&nbsp;·&nbsp;&nbsp;' + x.m + autoTag;
+}
+
+function highlightPicker(d, isAuto) {
+  // Clear all btn highlights
+  document.querySelectorAll('.dp-btn').forEach(btn => {
+    btn.className = 'dp-btn';
+  });
+  // Highlight selected day
+  const active = document.querySelector(`.dp-btn[data-day="${d}"]`);
+  if (active) active.classList.add(DAY_CFG[d].sc);
+  // Auto button state
+  document.getElementById('dpAuto').classList.toggle('active', isAuto);
+}
+
+function pickDay(d) {
+  localStorage.setItem('b007_dayOverride', d);
+  applyDayBanner(d, false);
+  highlightPicker(d, false);
+}
+
+function pickAuto() {
+  localStorage.removeItem('b007_dayOverride');
+  const d = new Date().getDay();
+  applyDayBanner(d, true);
+  highlightPicker(d, true);
+}
+
+// ── MEMORY / NOTES ────────────────────────────────────
+function saveNotes() {
+  localStorage.setItem('b007_notes', document.getElementById('missionNotes').value);
+  const el = document.getElementById('notesSaved');
+  el.style.display = 'block';
+  setTimeout(() => el.style.display = 'none', 2000);
+}
+function loadNotesMem() {
+  document.getElementById('missionNotes').value = localStorage.getItem('b007_notes') || '';
+}
+
+// ── FIELD PERSISTENCE ────────────────────────────────
+function loadFieldValues() {
+  document.querySelectorAll('input[type=number], input[type=text]').forEach(el => {
+    const v = localStorage.getItem('f_' + el.id);
+    if (v !== null) el.value = v;
+    el.addEventListener('input', () => localStorage.setItem('f_' + el.id, el.value));
+  });
+}
+
+// ── STRETCH CHECKBOXES ────────────────────────────────
+function initStretch() {
+  document.querySelectorAll('.cb1').forEach(cb => cb.addEventListener('change', () => updateSC('cb1','sc1')));
+  document.querySelectorAll('.cb2').forEach(cb => cb.addEventListener('change', () => updateSC('cb2','sc2')));
+  // persist checkbox state
+  document.querySelectorAll('.cb1,.cb2').forEach((cb, i) => {
+    const saved = localStorage.getItem('cbk_' + i);
+    if (saved === '1') { cb.checked = true; cb.closest('.sitem').classList.add('done'); }
+    cb.addEventListener('change', () => {
+      localStorage.setItem('cbk_' + i, cb.checked ? '1' : '0');
+      cb.closest('.sitem').classList.toggle('done', cb.checked);
+    });
+  });
+  updateSC('cb1','sc1');
+  updateSC('cb2','sc2');
+}
+function updateSC(cls, countId) {
+  document.getElementById(countId).textContent = document.querySelectorAll('.'+cls+':checked').length;
+}
+
+// ── PR DETECTION ──────────────────────────────────────
+function checkPR(key, w, r) {
+  if (!w || !r) return null;
+  const vol = w * r;
+  if (vol > (prs[key] || 0)) { prs[key] = vol; return {key, w, r, vol}; }
+  return null;
+}
+
+function showPRs(list) {
+  if (!list.length) return;
+  const el = document.getElementById('prAlert');
+  el.innerHTML = '🏆 NEW PR! ' + list.map(p =>
+    `<strong>${p.key}</strong>: ${p.w}kg × ${p.r} = ${p.vol}kg vol`
+  ).join('  |  ');
+  el.style.display = 'block';
+  el.classList.add('pr-flash');
+  setTimeout(() => { el.style.display = 'none'; el.classList.remove('pr-flash'); }, 9000);
+}
+
+// ── SAVE SESSION ──────────────────────────────────────
+function saveSession() {
+  const g  = id => parseFloat(document.getElementById(id).value) || 0;
+  const gs = id => document.getElementById(id).value || '';
+
+  const actDur    = g('act_dur');
+  const actType   = gs('act_type');
+  const actEnergy = g('act_energy');
+  const actNotes  = gs('act_notes');
+  const actSt     = document.querySelectorAll('.cb1:checked').length;
+
+  const u1ar = g('u1ar'), u1aw = g('u1aw');
+  const u2br = g('u2br');
+  const u4br = g('u4br');
+
+  // RPE values
+  const rpe1 = parseInt(document.getElementById('rpe1').value)||7;
+  const rpe2 = parseInt(document.getElementById('rpe2').value)||7;
+  const rpe3 = parseInt(document.getElementById('rpe3').value)||7;
+  const rpe4 = parseInt(document.getElementById('rpe4').value)||7;
+  const rpe5 = parseInt(document.getElementById('rpe5').value)||7;
+  const avgRPE = ((rpe1+rpe2+rpe3+rpe4+rpe5)/5).toFixed(1);
+
+  const lAr = g('lAr'), lAw = g('lAw');
+  const lBr = g('lBr'), lBw = g('lBw');
+  const lCr = g('lCr'), lCw = g('lCw');
+
+  const d3t = g('d3t'), d3i = g('d3i'), d3c = g('d3c');
+  const d3st = document.querySelectorAll('.cb2:checked').length;
+
+  const hasData = actDur || u1ar || u2br || lAr || d3t;
+  if (!hasData) { alert('Enter some data before saving!'); return; }
+
+  // PRs
+  const prList = [
+    checkPR('Cable Fly', u1aw, u1ar),
+    checkPR('Deadlift',  lAw,  lAr),
+    checkPR('Squat',     lBw,  lBr),
+    checkPR('Lunges',    lCw,  lCr),
+  ].filter(Boolean);
+  localStorage.setItem('b007_prs', JSON.stringify(prs));
+  if (prList.length) showPRs(prList);
+
+  // Session type
+  let type = 'full';
+  if (u1ar && !lAr && !d3t)      type = 'upper';
+  else if (lAr && !u1ar && !d3t) type = 'legs';
+  else if (d3t && !u1ar && !lAr) type = 'recover';
+
+  const tagMap = {
+    upper:   '<span class="stag st-up">Upper Body</span>',
+    legs:    '<span class="stag st-lg">Legs & Cardio</span>',
+    recover: '<span class="stag st-rc">Recovery</span>',
+    full:    '<span class="stag st-fx">Full Session</span>',
+  };
+
+  const flyVol = u1ar * u1aw;
+  const dlVol  = lAr  * lAw;
+  const sqVol  = lBr  * lBw;
+
+  const entry = {
+    date:  new Date().toLocaleDateString() + ' ' + new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}),
+    type, tag: tagMap[type],
+    act: actDur
+      ? `${actDur}min ${actType} | Energy <span class="ac">${actEnergy}/10</span>${actNotes?' | '+actNotes:''} | Stretches <span class="gc">${actSt}/10</span>`
+      : '—',
+    upper: u1ar
+      ? `Fly Vol <span class="gc">${flyVol}kg</span> | Pull-ups <span class="gc">${u2br}</span> | Dips <span class="gc">${u4br}</span> | Avg RPE <span class="ac">${avgRPE}</span>`
+      : '—',
+    legs: lAr
+      ? `DL Vol <span class="gc">${dlVol}kg</span> | Squat Vol <span class="gc">${sqVol}kg</span>`
+      : '—',
+    recovery: d3t
+      ? `${d3t}min | ${d3i}% incline | <span class="gc">${d3c} kcal</span> | Stretches <span class="gc">${d3st}/10</span>`
+      : '—',
+    dlVol, sqVol, flyVol,
+  };
+
+  history.unshift(entry);
+  localStorage.setItem('b007_hist', JSON.stringify(history));
+
+  const t = document.getElementById('toast');
+  t.style.display = 'block';
+  setTimeout(() => t.style.display = 'none', 3000);
+  renderHistory();
+  drawChart();
+  checkDeload();
+  renderGoals();
+}
+
+// ── RENDER HISTORY ────────────────────────────────────
+function renderHistory() {
+  const el = document.getElementById('hist');
+  if (!history.length) { el.innerHTML = '<p style="color:#444;margin-top:10px">No missions logged yet.</p>'; return; }
+  el.innerHTML = history.slice(0,20).map(s => `
+    <div class="hlog">
+      <div class="hdate">${s.date} ${s.tag||''}</div>
+      <div style="margin-bottom:3px"><strong style="color:#00e676">Activation:</strong> ${s.act}</div>
+      <div style="margin-bottom:3px"><strong>Upper:</strong> ${s.upper}</div>
+      <div style="margin-bottom:3px"><strong>Legs:</strong> ${s.legs}</div>
+      <div><strong>Recovery:</strong> ${s.recovery}</div>
+    </div>`).join('');
+}
+
+// ── VOLUME CHART ──────────────────────────────────────
+function drawChart() {
+  const canvas = document.getElementById('volChart');
+  const dpr = window.devicePixelRatio || 1;
+  const cssW = Math.max(canvas.parentElement.clientWidth - 28, 200);
+  const cssH = 150;
+  canvas.style.width = cssW + 'px';
+  canvas.style.height = cssH + 'px';
+  canvas.width  = cssW * dpr;
+  canvas.height = cssH * dpr;
+  const ctx = canvas.getContext('2d');
+  ctx.scale(dpr, dpr);
+
+  const pad = {t:14,r:12,b:28,l:42};
+  const W = cssW - pad.l - pad.r;
+  const H = cssH - pad.t - pad.b;
+
+  const sess = history.filter(s => (s.dlVol||0)+(s.sqVol||0)+(s.flyVol||0) > 0).slice(0,8).reverse();
+
+  ctx.clearRect(0,0,cssW,cssH);
+
+  if (sess.length < 2) {
+    ctx.fillStyle = '#444';
+    ctx.font = '12px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('Log at least 2 sessions with weights to see trends', cssW/2, cssH/2);
+    return;
+  }
+
+  const dls  = sess.map(s => s.dlVol  || 0);
+  const sqs  = sess.map(s => s.sqVol  || 0);
+  const flys = sess.map(s => s.flyVol || 0);
+  const all  = [...dls, ...sqs, ...flys].filter(v => v > 0);
+  const maxV = Math.max(...all) * 1.18 || 100;
+
+  const tx = i => pad.l + (i / (sess.length-1)) * W;
+  const ty = v => pad.t + H - (v / maxV) * H;
+
+  // Grid
+  for (let i=0; i<=4; i++) {
+    const y = pad.t + (i/4)*H;
+    ctx.strokeStyle = '#1e1e28'; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(pad.l+W, y); ctx.stroke();
+    ctx.fillStyle = '#444'; ctx.font = '9px sans-serif'; ctx.textAlign = 'right';
+    ctx.fillText(Math.round(maxV*(1-i/4)), pad.l-4, y+3);
+  }
+
+  // X labels
+  sess.forEach((s,i) => {
+    ctx.fillStyle = '#444'; ctx.font = '9px sans-serif'; ctx.textAlign = 'center';
+    ctx.fillText(s.date.split(' ')[0].slice(0,5), tx(i), cssH-5);
+  });
+
+  // Lines
+  const drawLine = (vals, color) => {
+    const pts = vals.map((v,i) => [tx(i), ty(v)]);
+    if (pts.length < 2) return;
+    ctx.strokeStyle = color; ctx.lineWidth = 2.2; ctx.lineJoin = 'round';
+    ctx.beginPath();
+    pts.forEach(([x,y],i) => i===0 ? ctx.moveTo(x,y) : ctx.lineTo(x,y));
+    ctx.stroke();
+    pts.forEach(([x,y]) => {
+      ctx.fillStyle = color;
+      ctx.beginPath(); ctx.arc(x, y, 3.5, 0, Math.PI*2); ctx.fill();
+    });
+  };
+
+  drawLine(dls,  '#ff8c00');
+  drawLine(sqs,  '#4da6ff');
+  drawLine(flys, '#00e676');
+}
+
+// ── CARDIO TIMER ──────────────────────────────────────
+let tBaseSecs = 120;
+let tSecs = 120, tRunning = false, tInterval = null;
+
+function toggleTimer() {
+  if (tRunning) {
+    clearInterval(tInterval); tRunning = false;
+    document.getElementById('timerRing').classList.remove('run');
+    document.getElementById('timerTime').classList.remove('run');
+  } else {
+    if (tSecs <= 0) resetTimer();
+    tRunning = true;
+    document.getElementById('timerRing').classList.add('run');
+    document.getElementById('timerTime').classList.add('run');
+    tInterval = setInterval(() => {
+      tSecs--;
+      updateTimerDisplay();
+      if (tSecs <= 0) {
+        clearInterval(tInterval); tRunning = false;
+        const ring = document.getElementById('timerRing');
+        const disp = document.getElementById('timerTime');
+        ring.classList.remove('run'); ring.classList.add('done');
+        disp.classList.remove('run'); disp.classList.add('done');
+        beep();
+      }
+    }, 1000);
+  }
+}
+
+function resetTimer() {
+  clearInterval(tInterval); tRunning = false; tSecs = tBaseSecs;
+  const ring = document.getElementById('timerRing');
+  const disp = document.getElementById('timerTime');
+  ring.classList.remove('run','done');
+  disp.classList.remove('run','done');
+  updateTimerDisplay();
+}
+
+function setTimerDur(s, btn) {
+  tBaseSecs = s;
+  document.querySelectorAll('.tpre').forEach(b => b.classList.remove('tsel'));
+  if (btn) btn.classList.add('tsel');
+  if (!tRunning) { tSecs = s; updateTimerDisplay(); }
+}
+
+function updateTimerDisplay() {
+  const m = Math.floor(tSecs/60);
+  const s = tSecs % 60;
+  document.getElementById('timerTime').textContent = m + ':' + String(s).padStart(2,'0');
+}
+
+function beep() {
+  try {
+    const ac = new (window.AudioContext||window.webkitAudioContext)();
+    [0, 0.22, 0.44].forEach(d => {
+      const o = ac.createOscillator(), g = ac.createGain();
+      o.connect(g); g.connect(ac.destination);
+      o.frequency.value = 880;
+      g.gain.setValueAtTime(0.28, ac.currentTime+d);
+      g.gain.exponentialRampToValueAtTime(0.001, ac.currentTime+d+0.18);
+      o.start(ac.currentTime+d); o.stop(ac.currentTime+d+0.18);
+    });
+  } catch(e){}
+}
+const RPE_DESCS = {1:'Very Easy',2:'Very Easy',3:'Easy',4:'Easy',5:'Moderate',6:'Moderate',7:'Hard',8:'Very Hard',9:'Extreme',10:'Max Effort'};
+function updRPE(rangeId, valId, descId) {
+  const v = parseInt(document.getElementById(rangeId).value);
+  document.getElementById(valId).textContent  = v;
+  document.getElementById(descId).textContent = RPE_DESCS[v] || '';
+  // colour shift
+  const el = document.getElementById(valId);
+  el.style.color = v <= 4 ? '#00e676' : v <= 6 ? '#ffb300' : v <= 8 ? '#ff8c00' : '#ff4d4d';
+}
+
+// ── DEMO TOOLTIPS ─────────────────────────────────────
+function toggleTip(id, btn) {
+  const box = document.getElementById(id);
+  const open = box.classList.toggle('vis');
+  if (btn) btn.classList.toggle('open', open);
+}
+
+// ── 1RM CALCULATOR ────────────────────────────────────
+function fillIRM(name) {
+  document.getElementById('irmEx').value = name;
+  // auto-fill from last logged values
+  const wMap = {'Deadlift':'lAw','Squat':'lBw','Lunges':'lCw','Cable Fly':'u1aw'};
+  const rMap = {'Deadlift':'lAr','Squat':'lBr','Lunges':'lCr','Cable Fly':'u1ar'};
+  if (wMap[name]) {
+    const w = document.getElementById(wMap[name]).value;
+    const r = document.getElementById(rMap[name]).value;
+    if (w) document.getElementById('irmW').value = w;
+    if (r) document.getElementById('irmR').value = r;
+  }
+}
+
+function calcIRM() {
+  const name = document.getElementById('irmEx').value || 'Exercise';
+  const w = parseFloat(document.getElementById('irmW').value);
+  const r = parseFloat(document.getElementById('irmR').value);
+  const el = document.getElementById('irmResult');
+  if (!w || !r) { el.innerHTML = '<span style="color:#666">Enter weight and reps above.</span>'; return; }
+  if (r === 1)  { el.innerHTML = `<span style="color:#bb86fc">${name}: <strong>${w}kg</strong> — that IS your 1RM!</span>`; return; }
+  const orm = w * (1 + r / 30);
+  const pct = [100,97,94,92,89,86,83,81,78,75].map((p,i)=>
+    `<span style="color:#666;font-size:10px">${i+1}R: ${(orm*p/100).toFixed(1)}kg</span>`
+  ).join(' · ');
+  el.innerHTML = `<span style="color:#bb86fc">${name} estimated 1RM: <strong style="font-size:16px">${orm.toFixed(1)} kg</strong></span><br><div style="margin-top:6px;line-height:2">${pct}</div>`;
+}
+
+// ── DELOAD DETECTOR ───────────────────────────────────
+function checkDeload() {
+  const weighted = history.filter(s => (s.dlVol||0)+(s.sqVol||0)+(s.flyVol||0) > 0);
+  const el = document.getElementById('deloadAlert');
+  if (weighted.length < 3) { el.style.display='none'; return; }
+  const [a,b,c] = weighted.slice(0,3).map(s => (s.dlVol||0)+(s.sqVol||0)+(s.flyVol||0));
+  if (a < b && b < c) {
+    el.style.display = 'block';
+    el.innerHTML = '⚠️ <strong>Deload Signal:</strong> Total volume has dropped for 3 sessions in a row. The book says: "Sometimes less is more — consider active recovery or reducing intensity before the next session."';
+  } else {
+    el.style.display = 'none';
+  }
+}
+
+// ── GOALS ─────────────────────────────────────────────
+let goals = [];
+
+function loadGoals() {
+  goals = JSON.parse(localStorage.getItem('b007_goals')) || [];
+}
+
+function saveGoalsStore() {
+  localStorage.setItem('b007_goals', JSON.stringify(goals));
+}
+
+function addGoal() {
+  const nm  = document.getElementById('gnm').value.trim();
+  const tgt = parseFloat(document.getElementById('gtgt').value);
+  const unit= document.getElementById('gunit').value.trim() || 'kg';
+  if (!nm || !tgt) { alert('Enter exercise name and target value.'); return; }
+  goals.push({ nm, tgt, unit, added: new Date().toLocaleDateString() });
+  saveGoalsStore();
+  document.getElementById('gnm').value = '';
+  document.getElementById('gtgt').value = '';
+  document.getElementById('gunit').value = '';
+  renderGoals();
+}
+
+function deleteGoal(i) {
+  goals.splice(i,1);
+  saveGoalsStore();
+  renderGoals();
+}
+
+function getCurrentBest(exName) {
+  // Try PRs table first (volume based)
+  const prKeys = Object.keys(prs);
+  const match = prKeys.find(k => k.toLowerCase() === exName.toLowerCase());
+  if (match) return prs[match]; // volume kg
+  // Fallback: scan history for numeric field matching the name (rough)
+  return 0;
+}
+
+function renderGoals() {
+  const el = document.getElementById('goalsList');
+  if (!goals.length) {
+    el.innerHTML = '<div class="goal-empty">No goals set yet. Add one above.</div>';
+    return;
+  }
+  el.innerHTML = goals.map((g,i) => {
+    const best = getCurrentBest(g.nm);
+    const pct  = best && g.tgt ? Math.min(100, Math.round((best / g.tgt) * 100)) : 0;
+    const isDone = pct >= 100;
+    return `<div class="goal-item">
+      <div class="goal-header">
+        <span class="goal-name">${g.nm}</span>
+        <span class="goal-meta">Best: ${best ? best.toFixed(1) : '—'} / Target: ${g.tgt} ${g.unit} &nbsp; ${isDone?'🏆':pct+'%'}</span>
+        <button class="goal-del" onclick="deleteGoal(${i})" title="Remove goal">✕</button>
+      </div>
+      <div class="goal-bar-bg">
+        <div class="goal-bar-fill${isDone?' done':''}" style="width:${pct}%"></div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+// ── CLEAR ALL ─────────────────────────────────────────
+function clearAll() {
+  if (!confirm('Burn ALL intelligence history, PRs and goals? Cannot be undone.')) return;
+  ['b007_hist','b007_prs','b007_notes','b007_goals'].forEach(k => localStorage.removeItem(k));
+  document.querySelectorAll('input[type=number],input[type=text]').forEach(el => {
+    el.value = ''; localStorage.removeItem('f_' + el.id);
+  });
+  document.querySelectorAll('input[type=checkbox]').forEach((cb,i) => {
+    cb.checked = false; localStorage.removeItem('cbk_'+i);
+    cb.closest('.sitem').classList.remove('done');
+  });
+  updateSC('cb1','sc1'); updateSC('cb2','sc2');
+  history = []; prs = {}; goals = [];
+  document.getElementById('missionNotes').value = '';
+  document.getElementById('deloadAlert').style.display = 'none';
+  renderHistory(); drawChart(); renderGoals();
+}
+
+// ── AI COACH ──────────────────────────────────────────
+const AI_SYSTEM = `You are an expert personal training coach based on Simon Waterson's book "Intelligent Fitness". You know the exact workout programme the user is following:
+
+PROGRAMME STRUCTURE:
+- Mon & Thu: Upper Body Supersets (5 supersets, 25 reps each, done ONCE — no repeating)
+  SS1: Cable Chest Fly + Abdominal Rollout
+  SS2: BOSU Mountain Climber Push-up + Traditional Pull-up
+  SS3: Russian Twist + Side Obliques Bend
+  SS4: TRX Row and Curl + Bodyweight Dips
+  SS5: Hanging Leg Raise/Windscreen Wiper + Reverse BOSU Cable Retraction
+- Tue & Fri: 5-2 Legs & Cardio (stacking method: add one exercise per round, 2-min cardio between rounds)
+  Exercises: Deadlift → Squats → Weighted Lunges → BOSU Stepovers → Burpees with a Jump
+- Wed: Active Recovery (45-min steep incline treadmill + all 10 dynamic stretches)
+
+KEY WATERSON PRINCIPLES:
+- Train for performance, not aesthetic — aesthetic is a by-product of performance
+- Never deprive yourself nutritionally — deprivation destroys muscle and metabolism
+- Theme days: Mon Vegetarian, Tue Pescatarian, Wed Vegan, Thu White Meat, Fri Red Meat
+- Recovery is as important as training — schedule it like a workout
+- Sleep is the most powerful recovery tool — 4 hours deep sleep beats 8 hours superficial
+- Athlete's nap: strictly under 20 minutes or it backfires
+- Train like a child — rediscover joy of movement; don't let it become a grind
+- 10-minute mental health check before every session
+- Six small meals a day (every 2-3 hours) instead of 3 large ones
+- Daily turmeric/ginger shot as anti-inflammatory
+- Espresso before training (zero calories, great stimulus)
+- Water immediately on waking, sip throughout the day
+- Activation (warm-up) is mandatory — 10-15 min, always dynamic not static
+- If volume drops 3 sessions in a row, consider a deload
+- 1RM testing every 4-6 weeks (Epley formula: weight × (1 + reps/30))
+
+Respond concisely and practically. Reference specific parts of the book and programme when relevant. Keep answers focused — no more than 200 words unless the question genuinely needs more detail. Use direct, confident language like a real coach would.`;
+
+let aiHistory = [];
+
+function aiAsk(text) {
+  document.getElementById('aiInput').value = text;
+  sendAI();
+}
+
+async function sendAI() {
+  const input = document.getElementById('aiInput');
+  const text = input.value.trim();
+  if (!text) return;
+
+  const sendBtn = document.getElementById('aiSend');
+  const msgs    = document.getElementById('aiMsgs');
+
+  // Add user bubble
+  appendAIMsg('user', text);
+  input.value = '';
+  sendBtn.disabled = true;
+
+  // Thinking indicator
+  const thinking = document.createElement('div');
+  thinking.className = 'ai-thinking';
+  thinking.innerHTML = 'Coach is thinking<span>.</span><span>.</span><span>.</span>';
+  msgs.appendChild(thinking);
+  msgs.scrollTop = msgs.scrollHeight;
+
+  // Build conversation history
+  aiHistory.push({ role: 'user', content: text });
+
+  try {
+    const resp = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-20250514',
+        max_tokens: 1000,
+        system: AI_SYSTEM,
+        messages: aiHistory
+      })
+    });
+
+    const data = await resp.json();
+    thinking.remove();
+
+    if (data.error) {
+      appendAIMsg('bot err', '⚠️ ' + (data.error.message || 'Something went wrong. Try again.'));
+      aiHistory.pop();
+    } else {
+      const reply = data.content.map(b => b.text || '').join('');
+      aiHistory.push({ role: 'assistant', content: reply });
+      // Keep history to last 12 turns to avoid token issues
+      if (aiHistory.length > 24) aiHistory = aiHistory.slice(-24);
+      appendAIMsg('bot', reply);
+    }
+  } catch(e) {
+    thinking.remove();
+    appendAIMsg('bot err', '⚠️ Network error — check your connection and try again.');
+    aiHistory.pop();
+  }
+
+  sendBtn.disabled = false;
+  msgs.scrollTop = msgs.scrollHeight;
+}
+
+function appendAIMsg(type, text) {
+  const msgs = document.getElementById('aiMsgs');
+  const div  = document.createElement('div');
+  div.className = 'ai-msg ' + type;
+  // Convert **bold** markdown and newlines for display
+  div.innerHTML = text
+    .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
+    .replace(/\*\*(.*?)\*\*/g,'<strong>$1</strong>')
+    .replace(/\n/g,'<br>');
+  msgs.appendChild(div);
+  msgs.scrollTop = msgs.scrollHeight;
+}
+</script>
+
+</body>
+
+</html>
